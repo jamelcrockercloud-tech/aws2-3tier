@@ -1,0 +1,57 @@
+---
+- name: Configure web tier
+  hosts: role_web
+  become: true
+  vars:
+    db_password: "{{ lookup('env', 'TF_VAR_db_password') }}"
+
+  tasks:
+    - name: Wait for first-boot setup (cloud-init) to finish
+      ansible.builtin.command: cloud-init status --wait
+      changed_when: false
+
+    - name: Install nginx and the MySQL client
+      ansible.builtin.apt:
+        name:
+          - nginx
+          - mysql-client
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 300
+
+    - name: Test the database connection
+      ansible.builtin.command: >
+        mysql --connect-timeout=5 -h {{ db_host }} -u {{ db_user }} {{ db_name }}
+        -e "SELECT 1;"
+      environment:
+        MYSQL_PWD: "{{ db_password }}"
+      register: db_check
+      changed_when: false
+      failed_when: false
+      no_log: true
+
+    - name: Record the result as yes/no
+      ansible.builtin.set_fact:
+        db_connected: "{{ 'yes' if db_check.rc == 0 else 'no' }}"
+
+    - name: Deploy the index page
+      ansible.builtin.template:
+        src: templates/index.html.j2
+        dest: /var/www/html/index.html
+        owner: www-data
+        group: www-data
+        mode: "0644"
+      notify: Restart nginx
+
+    - name: Make sure nginx is running and starts on boot
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+
+  handlers:
+    - name: Restart nginx
+      ansible.builtin.service:
+        name: nginx
+        state: restarted

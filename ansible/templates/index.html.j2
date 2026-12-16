@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html>
+<head><title>AWS-2 3-Tier App</title></head>
+<body style="font-family: sans-serif; margin: 40px;">
+  <h1>AWS-2: 3-Tier Web App</h1>
+  <p>Served by: <strong>{{ ansible_facts['hostname'] }}</strong> ({{ ansible_facts['default_ipv4']['address'] }})</p>
+  <p>Connected to DB: <strong>{{ db_connected }}</strong></p>
+  <p>DB endpoint: {{ db_host }}</p>
+  <p><small>Configured by Ansible. Refresh to see the load balancer switch servers.</small></p>
+</body>
+</html>

@@ -1,0 +1,5 @@
+ansible_ssh_common_args: >-
+  -o ProxyCommand="ssh -W %h:%p -q -i ~/.ssh/aws2-key -o StrictHostKeyChecking=no ubuntu@54.174.90.57"
+db_host: aws2-3tier-mysql.cg78goy6ygie.us-east-1.rds.amazonaws.com
+db_user: admin
+db_name: appdb
